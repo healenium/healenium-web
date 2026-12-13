@@ -49,6 +49,8 @@ Also you can set this value via -D or System properties, for example to turn off
 
 > score-cap - score value to enable healing with predefined probability of match (0.5 means that healing will be performed for new healed locators where probability of match with target one is >=50% )
 
+> heal-verify - optional identity check of the healed element against the element stored from the last successful run (role, type, accessible name, field name, link target, enclosing row and form). `off` (default) - no check; `report` - a probable wrong element is logged as WARN and the heal is still used; `strict` - a probable wrong element is not used and the original NoSuchElementException is thrown. Can be set via -D as well, for example -Dheal-verify=strict
+
 > hlm.server.url - ip:port or name where hlm-backend instance is installed
 
 > hlm.imitator.url - ip:port or name where imitate instance is installed
