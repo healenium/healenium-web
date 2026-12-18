@@ -84,10 +84,10 @@ public class VerifyHealingProcessor extends BaseProcessor {
         try {
             List<Node> healed = engine.getNodeService()
                     .getNodePath(driver, healingResult.getHealedElements().get(0).getElement(), context);
-            return IdentityVerifier.verify(stored, healed);
+            return IdentityVerifier.verify(stored, healed, HealVerifyMode.nameChangeIsMismatch(engine.getConfig()));
         } catch (Exception e) {
             log.warn("[Heal Verify] Could not capture the healed element: {}", e.getMessage());
-            return IdentityVerifier.verify(stored, null);
+            return IdentityVerifier.verify(stored, null, HealVerifyMode.nameChangeIsMismatch(engine.getConfig()));
         } finally {
             // NodeService.getNodePath overwrites the url; keep the one healing was started with
             context.setCurrentUrl(currentUrl);
