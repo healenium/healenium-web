@@ -11,6 +11,7 @@ import com.epam.healenium.processor.HealingElementsProcessor;
 import com.epam.healenium.processor.HealingProcessor;
 import com.epam.healenium.processor.ImitateProcessor;
 import com.epam.healenium.processor.SaveHealingResultsProcessor;
+import com.epam.healenium.processor.VerifyHealingProcessor;
 import lombok.SneakyThrows;
 
 import java.lang.reflect.Constructor;
@@ -27,6 +28,7 @@ public class ProcessorConfig {
                 FindElementProcessor.class,
                 GetReferenceElementsProcessor.class,
                 HealingProcessor.class,
+                VerifyHealingProcessor.class,
                 ImitateProcessor.class,
                 FillMetricsProcessor.class,
                 SaveHealingResultsProcessor.class
@@ -38,6 +40,7 @@ public class ProcessorConfig {
                 FindElementsProcessor.class,
                 GetReferenceElementsProcessor.class,
                 HealingElementsProcessor.class,
+                VerifyHealingProcessor.class,
                 FillMetricsProcessor.class,
                 SaveHealingResultsProcessor.class);
     }
@@ -47,6 +50,7 @@ public class ProcessorConfig {
                 FindChildElementProcessor.class,
                 GetReferenceElementsProcessor.class,
                 HealingProcessor.class,
+                VerifyHealingProcessor.class,
                 ImitateProcessor.class,
                 FillMetricsProcessor.class,
                 SaveHealingResultsProcessor.class
@@ -58,6 +62,7 @@ public class ProcessorConfig {
                 FindChildElementsProcessor.class,
                 GetReferenceElementsProcessor.class,
                 HealingElementsProcessor.class,
+                VerifyHealingProcessor.class,
                 FillMetricsProcessor.class,
                 SaveHealingResultsProcessor.class);
     }
