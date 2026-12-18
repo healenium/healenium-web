@@ -46,4 +46,14 @@ public class HealVerifyModeTest {
     public void defaultConfigShipsWithOff() {
         Assertions.assertEquals("off", ConfigFactory.load().getString("heal-verify"));
     }
+    @Test
+    public void nameChangeDefaultsToUncertain() {
+        Assertions.assertFalse(HealVerifyMode.nameChangeIsMismatch(ConfigFactory.empty()));
+        Assertions.assertFalse(HealVerifyMode.nameChangeIsMismatch(ConfigFactory.load()));
+        Assertions.assertEquals("uncertain", ConfigFactory.load().getString("heal-verify-name-change"));
+        Assertions.assertFalse(HealVerifyMode.nameChangeIsMismatch(
+                ConfigFactory.parseMap(Collections.singletonMap("heal-verify-name-change", "sometimes"))));
+        Assertions.assertTrue(HealVerifyMode.nameChangeIsMismatch(
+                ConfigFactory.parseMap(Collections.singletonMap("heal-verify-name-change", "Mismatch"))));
+    }
 }

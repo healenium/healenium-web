@@ -164,6 +164,33 @@ public class IdentityVerifierTest {
         assertVerdict(Verdict.UNCERTAIN, before, after);
     }
 
+    // ---- default heal-verify-name-change=uncertain: a reworded label alone does not reject ----
+
+    @Test
+    public void rewordedLabelOnSameControlIsUncertainByDefault() {
+        // seen on real releases: Grafana's login button, aria-label "Login button" -> visible text "Log in"
+        List<Node> before = path(form(), node("button", attrs("aria-label", "Login button", "type", "submit"), "Log in"));
+        List<Node> after = path(form(), node("button", attrs("type", "submit"), "Log in"));
+        IdentityCheck check = assertDefaultVerdict(Verdict.UNCERTAIN, before, after);
+        Assertions.assertTrue(check.describe().contains("accessible name"), check.describe());
+        assertVerdict(Verdict.MISMATCH, before, after);
+    }
+
+    @Test
+    public void nameOnlyChangeIsUncertainByDefaultButMismatchWhenConfigured() {
+        List<Node> before = path(div(), button("delete", "button", "Delete"));
+        List<Node> after = path(div(), button("archive", "button", "Archive"));
+        assertDefaultVerdict(Verdict.UNCERTAIN, before, after);
+        assertVerdict(Verdict.MISMATCH, before, after);
+    }
+
+    @Test
+    public void structuralSignalStillMismatchesByDefault() {
+        List<Node> before = path(row("Bob Ortiz\tbob@example.com\tEdit Remove"), td(), button("edit-2", "button", "Edit"));
+        List<Node> after = path(row("Alice Ng\talice@example.com\tEdit Remove"), td(), button("edit-1", "button", "Edit"));
+        assertDefaultVerdict(Verdict.MISMATCH, before, after);
+    }
+
     @Test
     public void missingPathIsUncertain() {
         assertVerdict(Verdict.UNCERTAIN, path(div(), button("a", "button", "OK")), null);
@@ -180,7 +207,15 @@ public class IdentityVerifierTest {
 
     // ---- helpers ----
 
+    /** Checks the rules with heal-verify-name-change=mismatch, so a changed name can decide on its own. */
     private static IdentityCheck assertVerdict(Verdict expected, List<Node> before, List<Node> after) {
+        IdentityCheck check = IdentityVerifier.verify(before, after, true);
+        Assertions.assertEquals(expected, check.getVerdict(), check.describe());
+        return check;
+    }
+
+    /** Checks the default, heal-verify-name-change=uncertain. */
+    private static IdentityCheck assertDefaultVerdict(Verdict expected, List<Node> before, List<Node> after) {
         IdentityCheck check = IdentityVerifier.verify(before, after);
         Assertions.assertEquals(expected, check.getVerdict(), check.describe());
         return check;
