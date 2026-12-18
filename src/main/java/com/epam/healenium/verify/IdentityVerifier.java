@@ -70,6 +70,22 @@ public final class IdentityVerifier {
      * @return identity check result, never null
      */
     public static IdentityCheck verify(List<Node> stored, List<Node> healed) {
+        return verify(stored, healed, false);
+    }
+
+    /**
+     * @param stored node path saved after the last successful findElement (root first, target last)
+     * @param healed node path of the element chosen by healing, captured the same way
+     * @param nameChangeIsMismatch if {@code false} (default, {@code heal-verify-name-change=uncertain}), a changed
+     *                             accessible name alone makes the result UNCERTAIN, not MISMATCH. On real releases
+     *                             labels are often reworded on the same control ("Login button" to "Log in"), so
+     *                             a name change on its own is weak evidence of a different element. A MISMATCH then
+     *                             needs a structural signal: role, control type, field name, value, link target,
+     *                             enclosing row or form. If {@code true}, a changed name on an interactive element
+     *                             is a MISMATCH on its own.
+     * @return identity check result, never null
+     */
+    public static IdentityCheck verify(List<Node> stored, List<Node> healed, boolean nameChangeIsMismatch) {
         IdentityCheck check = new IdentityCheck();
         if (stored == null || stored.isEmpty() || healed == null || healed.isEmpty()) {
             check.uncertain("no stored or healed node path to compare");
@@ -84,7 +100,8 @@ public final class IdentityVerifier {
         compareType(check, before, after, roleBefore, roleAfter);
 
         boolean interactive = INTERACTIVE_ROLES.contains(roleBefore) || INTERACTIVE_ROLES.contains(roleAfter);
-        compareText(check, "accessible name", accessibleName(stored), accessibleName(healed), interactive);
+        compareText(check, "accessible name", accessibleName(stored), accessibleName(healed),
+                interactive && nameChangeIsMismatch);
 
         compareExact(check, "field name", attr(before, "name"), attr(after, "name"));
         if ("checkbox".equals(roleBefore) || "radio".equals(roleBefore)) {

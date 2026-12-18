@@ -50,6 +50,25 @@ public enum HealVerifyMode {
         return OFF;
     }
 
+    public static final String NAME_CHANGE_PROPERTY = "heal-verify-name-change";
+
+    /**
+     * @return {@code true} if {@code heal-verify-name-change=mismatch}; default {@code uncertain} returns {@code false}
+     */
+    public static boolean nameChangeIsMismatch(Config config) {
+        if (config == null || !config.hasPath(NAME_CHANGE_PROPERTY)) {
+            return false;
+        }
+        String value = config.getString(NAME_CHANGE_PROPERTY).trim().toLowerCase(Locale.ROOT);
+        if ("mismatch".equals(value)) {
+            return true;
+        }
+        if (!"uncertain".equals(value)) {
+            log.warn("Unknown {} value '{}'. Expected uncertain or mismatch. Using uncertain.", NAME_CHANGE_PROPERTY, value);
+        }
+        return false;
+    }
+
     public static HealVerifyMode from(Config config) {
         if (config == null || !config.hasPath(PROPERTY)) {
             return OFF;
