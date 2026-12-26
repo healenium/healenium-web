@@ -1,5 +1,6 @@
 package com.epam.healenium;
 
+import com.epam.healenium.model.SessionContext;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.Sleeper;
@@ -31,25 +32,26 @@ public class SelfHealingDriverWait extends WebDriverWait {
     @Override
     public <V> V until(Function<? super WebDriver, V> isTrue) {
         if (webDriver instanceof SelfHealingDriver) {
-            SelfHealingDriver hlmDriver = (SelfHealingDriver) webDriver;
+            SessionContext context = ((SelfHealingDriver) webDriver).getCurrentEngine().getSessionContext();
+            // a condition may start another wait, so remember what the enclosing wait had set
+            boolean nested = context.isWaitCommand();
+            boolean outerFindElement = context.isFindElementWaitCommand();
+            context.setWaitCommand(true);
+            context.setFindElementWaitCommand(false);
             try {
-                hlmDriver.getCurrentEngine().getSessionContext().setWaitCommand(true);
-                V until = super.until(isTrue);
-                hlmDriver.getCurrentEngine().getSessionContext().setWaitCommand(false);
-                return until;
+                return super.until(isTrue);
             } catch (TimeoutException timeoutException) {
-                if (hlmDriver.getCurrentEngine().getSessionContext().isFindElementWaitCommand()) {
-                    hlmDriver.getCurrentEngine().getSessionContext().setWaitCommand(false);
-                    hlmDriver.getCurrentEngine().getSessionContext().setFindElementWaitCommand(false);
+                if (context.isFindElementWaitCommand()) {
+                    context.setWaitCommand(false);
                     V value = isTrue.apply(webDriver);
                     if (value != null && (Boolean.class != value.getClass() || Boolean.TRUE.equals(value))) {
                         return value;
                     }
                 }
                 throw timeoutException;
-            } catch (Exception ex) {
-                hlmDriver.getCurrentEngine().getSessionContext().setWaitCommand(false);
-                throw ex;
+            } finally {
+                context.setWaitCommand(nested);
+                context.setFindElementWaitCommand(nested && (outerFindElement || context.isFindElementWaitCommand()));
             }
         } else {
             return super.until(isTrue);
