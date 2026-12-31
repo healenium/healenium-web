@@ -2,6 +2,7 @@ package com.epam.healenium.model;
 
 import com.epam.healenium.treecomparing.Node;
 import com.epam.healenium.treecomparing.Scored;
+import com.epam.healenium.verify.IdentityCheck;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -23,4 +24,6 @@ public class HealingResult {
     private MetricsDto metricsDto;
     @ToString.Exclude
     private byte[] screenshot;
+    // set only when heal-verify is report or strict
+    private IdentityCheck identityCheck;
 }
